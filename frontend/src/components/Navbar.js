@@ -43,38 +43,63 @@ export default function Navbar() {
       {/* Middle section */}
       <div>
         {/* Dashboard - visible to all */}
-        <button
-          onClick={() => goTo("/dashboard")}
-          style={navBtnStyle}
-        >
+        <button onClick={() => goTo("/dashboard")} style={navBtnStyle}>
           🏠 Dashboard
         </button>
 
-        {/* Admin Dashboard - only for admins */}
+        {/* Admin Dashboard */}
         {user.role === "ADMIN" && (
-          <button
-            onClick={() => goTo("/admin-dashboard")}
-            style={navBtnStyle}
-          >
+          <button onClick={() => goTo("/admin-dashboard")} style={navBtnStyle}>
             📊 Admin Dashboard
           </button>
         )}
 
-        {/* History - only for PIN users */}
+        {/* PIN User History */}
         {user.role === "PIN" && (
-          <button
-            onClick={() => goTo("/history")}
-            style={navBtnStyle}
-          >
+          <button onClick={() => goTo("/history")} style={navBtnStyle}>
             📜 My History
           </button>
+        )}
+
+        {/* CSR Representative Section */}
+        {user.role === "CSR_REP" && (
+          <>
+            <button onClick={() => goTo("/csr-dashboard")} style={navBtnStyle}>
+              📋 CSR Dashboard
+            </button>
+            <button onClick={() => goTo("/csr-verify")} style={navBtnStyle}>
+              ✅ Verify Hours
+            </button>
+            <button onClick={() => goTo("/csr-reports")} style={navBtnStyle}>
+              📈 Reports
+            </button>
+          </>
+        )}
+
+        {/* Corporate Volunteer Section */}
+        {user.role === "CORPORATE_VOLUNTEER" && (
+          <>
+            <button
+              onClick={() => goTo("/volunteer-dashboard")}
+              style={navBtnStyle}
+            >
+              📋 My Tasks
+            </button>
+            <button
+              onClick={() => goTo("/volunteer-history")}
+              style={navBtnStyle}
+            >
+              📜 My History
+            </button>
+          </>
         )}
 
         {/* Role label */}
         <span style={{ fontSize: "0.9rem", marginLeft: "0.75rem" }}>
           {user.role === "PIN" && "👤 Person-in-Need"}
-          {user.role === "CSR_REP" && "🤝 Volunteer"}
+          {user.role === "CSR_REP" && "🤝 CSR Rep"}
           {user.role === "ADMIN" && "🛠️ Admin"}
+          {user.role === "CORPORATE_VOLUNTEER" && "🎯 Volunteer"}
         </span>
       </div>
 

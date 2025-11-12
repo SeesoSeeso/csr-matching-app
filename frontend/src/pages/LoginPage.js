@@ -91,7 +91,8 @@ export default function LoginPage() {
               }}
             >
               <option value="PIN">Person in Need (PIN)</option>
-              <option value="CSR_REP">Volunteer (CSR_REP)</option>
+              <option value="CSR_REP">CSR Representative</option>
+              <option value="CORPORATE_VOLUNTEER">Corporate Volunteer</option>
               <option value="ADMIN">Admin</option>
             </select>
           )}

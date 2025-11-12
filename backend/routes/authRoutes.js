@@ -10,13 +10,21 @@ router.post('/register', registerUser);
 //  Login
 router.post('/login', loginUser);
 
-//  Get all users (Admin only)
+//  Get all users (Admin and CSR_REP)
 router.get('/users', protect, async (req, res) => {
   try {
-    if (req.user.role !== 'ADMIN') {
-      return res.status(403).json({ message: 'Admins only' });
+    // Allow ADMIN and CSR_REP to view users
+    if (!['ADMIN', 'CSR_REP'].includes(req.user.role)) {
+      return res.status(403).json({ message: 'Not authorized to view users' });
     }
-    const users = await User.find({}, '-password').sort({ createdAt: -1 });
+
+    // CSR_REP can only see CORPORATE_VOLUNTEER users
+    let query = {};
+    if (req.user.role === 'CSR_REP') {
+      query.role = 'CORPORATE_VOLUNTEER';
+    }
+
+    const users = await User.find(query, '-password').sort({ createdAt: -1 });
     res.json(users);
   } catch (err) {
     console.error('Fetch users error:', err);

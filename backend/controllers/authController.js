@@ -41,15 +41,28 @@ async function loginUser(req, res) {
   try {
     const { email, password } = req.body;
 
+    if (!email || !password) {
+      return res.status(400).json({ message: 'Please provide email and password' });
+    }
+
     const user = await User.findOne({ email });
-    if (!user || !(await user.matchPassword(password))) {
+    if (!user) {
+      console.log(`Login attempt failed: User not found for email ${email}`);
       return res.status(401).json({ message: 'Invalid email or password' });
     }
+
+    const passwordMatch = await user.matchPassword(password);
+    if (!passwordMatch) {
+      console.log(`Login attempt failed: Invalid password for email ${email}`);
+      return res.status(401).json({ message: 'Invalid email or password' });
+    }
+
     if (user.status === 'suspended') {
-  return res.status(403).json({ message: 'Your account has been suspended. Please contact admin.' });
-}
+      console.log(`Login attempt blocked: Suspended account for email ${email}`);
+      return res.status(403).json({ message: 'Your account has been suspended. Please contact admin.' });
+    }
 
-
+    console.log(`Login successful: ${user.email} (${user.role})`);
     return res.json({
       _id: user._id,
       name: user.name,
@@ -58,7 +71,8 @@ async function loginUser(req, res) {
       token: generateToken(user._id)
     });
   } catch (err) {
-    return res.status(500).json({ message: err.message });
+    console.error('Login error:', err);
+    return res.status(500).json({ message: 'Server error during login', error: err.message });
   }
 }
 

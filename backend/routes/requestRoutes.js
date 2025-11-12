@@ -1,6 +1,7 @@
 const express = require('express');
 const { createRequest, listRequests } = require('../controllers/requestController');
-const { protect } = require('../middleware/authMiddleware');
+const { protect, restrictTo } = require('../middleware/authMiddleware');
+const { assignRequestToVolunteer } = require('../controllers/requestAssignmentController');
 const Request = require('../models/Request');
 
 const router = express.Router();
@@ -85,9 +86,15 @@ router.put('/:id/complete', protect, async (req, res) => {
 
     request.status = 'Completed';
     request.completedAt = new Date();
+    // FIX: Assign the volunteer/admin who completed this request
+    request.matchedTo = req.user._id;
     await request.save();
 
-    res.json({ message: 'Request marked as completed', request });
+    const populated = await Request.findById(req.params.id)
+      .populate('createdBy', 'name role')
+      .populate('matchedTo', 'name role');
+
+    res.json({ message: 'Request marked as completed', request: populated });
   } catch (error) {
     console.error('Complete request error:', error);
     res.status(500).json({ message: 'Server error', error: error.message });
@@ -115,5 +122,10 @@ router.delete('/:id', protect, async (req, res) => {
     res.status(500).json({ message: 'Server error', error: error.message });
   }
 });
+
+//
+//  Assign request to volunteer (CSR Rep creates task)
+//
+router.post('/:id/assign', protect, restrictTo('CSR_REP'), assignRequestToVolunteer);
 
 module.exports = router;
